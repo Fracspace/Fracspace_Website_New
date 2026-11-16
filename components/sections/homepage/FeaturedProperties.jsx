@@ -279,7 +279,7 @@ function FeaturedProperties() {
   return (
     <section id="properties" className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white font-manrope">
       <div className="max-w-[1180px] mx-auto">
-        
+
         {/* Top Header Row */}
         <div className="flex flex-col md:flex-row justify-between md:items-start gap-6 mb-8">
           <div>
@@ -357,12 +357,12 @@ function FeaturedProperties() {
             {displayList.map((pr, idx) => {
               const imgUrl = pr?.image?.Image1 || imgFallback;
               const cityLower = pr?.city?.toLowerCase() || "";
-              
+
               // Exactly as in previous design
               const isHot =
                 cityLower === "hyderabad" ||
-                cityLower === "munnar" ||
-                cityLower === "alleppey"
+                  cityLower === "munnar" ||
+                  cityLower === "alleppey"
                   ? pr?.AvailableFractions !== 0
                   : pr?.H_property === true;
 
