@@ -876,12 +876,12 @@ export default function EachBlogClient({ post, relatedPosts }) {
           {/* Sticky Sidebar (4 Columns) */}
           <aside className="lg:col-span-4 space-y-8 lg:sticky lg:top-28">
             
-            {/* Sticky Request Information Form (OTP-Verified) */}
+            {/* Sticky Co-Ownership Opportunities Form (OTP-Verified) */}
             <div className="bg-white p-6 sm:p-7 rounded-3xl border border-gray-100 shadow-xl shadow-blue-900/5 relative overflow-hidden">
               <div className="absolute top-0 inset-x-0 h-1.5 bg-[#021265]"></div>
 
-              <h2 className="font-jakarta text-2xl font-bold text-gray-900 mb-5">
-                Request Information
+              <h2 className="font-jakarta text-xl sm:text-2xl font-bold text-gray-900 mb-5 leading-tight">
+                Explore Co-Ownership Opportunities
               </h2>
 
               {sidebarSubmitted ? (
