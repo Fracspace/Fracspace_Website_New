@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import axios from "axios";
 import { 
   Calendar, 
   Clock, 
@@ -18,44 +19,85 @@ import {
   HelpCircle,
   ChevronDown,
   ArrowRight,
-  List
+  List,
+  User,
+  Phone,
+  MessageSquare,
+  PhoneCall,
+  Loader2
 } from "lucide-react";
 import { useDownloadApp } from "@/context/DownloadAppContext";
 import { blogTopics } from "@/data/blogsData";
+
+const ENQUIRY_API = "https://apitest.fracspace.com/api/v1/webApi/enquiryFormRegardingCoownership";
 
 export default function EachBlogClient({ post, relatedPosts }) {
   const { openDownloadModal } = useDownloadApp();
   const [copied, setCopied] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
+  const [leadForm, setLeadForm] = useState({
+    name: "",
+    phone: "",
+    message: ""
+  });
+  const [leadSubmitting, setLeadSubmitting] = useState(false);
+  const [leadSubmitted, setLeadSubmitted] = useState(false);
+  const [leadError, setLeadError] = useState("");
+
+  const handleLeadSubmit = async (e) => {
+    e.preventDefault();
+    setLeadError("");
+
+    if (!leadForm.name.trim()) {
+      setLeadError("Please enter your name.");
+      return;
+    }
+
+    const cleanDigits = leadForm.phone.replace(/\D/g, "");
+    if (cleanDigits.length < 10) {
+      setLeadError("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
+    const cleanPhone = cleanDigits.startsWith("91") && cleanDigits.length > 10 ? cleanDigits.slice(2) : cleanDigits;
+    const fullPhone = leadForm.phone.startsWith("+") ? leadForm.phone : `+91 ${cleanPhone}`;
+
+    setLeadSubmitting(true);
+    try {
+      await axios.post(
+        ENQUIRY_API,
+        {
+          name: leadForm.name.trim(),
+          email: "",
+          phoneNumber: cleanPhone,
+          phone: fullPhone,
+          contact: fullPhone,
+          countryCode: "+91",
+          message: `[Blog Callback: ${post.title}] ${leadForm.message.trim() || "User requested a callback / know more via the blog page"}`,
+          agreeToContact: true
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": "Fracspace@2024"
+          }
+        }
+      );
+      setLeadSubmitted(true);
+    } catch (err) {
+      console.error("Lead submission error:", err);
+      setLeadError(err.response?.data?.message || "Failed to submit request. Please try again.");
+    } finally {
+      setLeadSubmitting(false);
+    }
+  };
+
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
-    }
-  };
-
-  const shareOnTwitter = () => {
-    if (typeof window !== "undefined") {
-      const url = encodeURIComponent(window.location.href);
-      const text = encodeURIComponent(post.title);
-      window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, "_blank");
-    }
-  };
-
-  const shareOnLinkedIn = () => {
-    if (typeof window !== "undefined") {
-      const url = encodeURIComponent(window.location.href);
-      window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, "_blank");
-    }
-  };
-
-  const shareOnWhatsApp = () => {
-    if (typeof window !== "undefined") {
-      const url = encodeURIComponent(window.location.href);
-      const text = encodeURIComponent(`${post.title} - ${url}`);
-      window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
     }
   };
 
@@ -109,55 +151,122 @@ export default function EachBlogClient({ post, relatedPosts }) {
             {post.excerpt}
           </p>
 
-          {/* Share Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-white/15">
-            <span className="text-xs text-[#8FB4FF] font-medium">
-              Share this guide:
-            </span>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-[#8FB4FF] font-semibold mr-1">Share:</span>
-              <button
-                onClick={shareOnWhatsApp}
-                title="Share on WhatsApp"
-                aria-label="Share on WhatsApp"
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#25D366] text-white flex items-center justify-center transition cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </button>
-              <button
-                onClick={shareOnLinkedIn}
-                title="Share on LinkedIn"
-                aria-label="Share on LinkedIn"
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#0A66C2] text-white flex items-center justify-center transition cursor-pointer"
-              >
-                <span className="text-xs font-bold">in</span>
-              </button>
-              <button
-                onClick={shareOnTwitter}
-                title="Share on X (Twitter)"
-                aria-label="Share on X"
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-black text-white flex items-center justify-center transition cursor-pointer"
-              >
-                <span className="text-xs font-bold">𝕏</span>
-              </button>
-              <button
-                onClick={handleCopyLink}
-                title="Copy link to clipboard"
-                aria-label="Copy link to clipboard"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white hover:text-[#0B2452] text-xs text-white font-semibold transition cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-300">Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Copy Link</span>
-                  </>
-                )}
-              </button>
+          {/* Horizontal Callback & Lead Form */}
+          <div className="pt-6 border-t border-white/15">
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  <span className="text-xs sm:text-sm font-bold tracking-wide uppercase text-amber-300">
+                    Know More About Fractional Ownership
+                  </span>
+                  <span className="text-xs text-[#B7C6E4] hidden sm:inline">
+                    — Request a quick callback
+                  </span>
+                </div>
+                <span className="text-[11px] text-[#A9BDE2]/80 hidden md:inline">
+                  Direct advisor callback • No spam
+                </span>
+              </div>
+
+              {leadSubmitted ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2.5 px-3.5 bg-emerald-950/50 border border-emerald-500/40 rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+                      <Check className="w-4 h-4 text-emerald-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs sm:text-sm font-bold text-white">
+                        Thank you, {leadForm.name}! Your request has been received.
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-emerald-200">
+                        An investment specialist will call you shortly on {leadForm.phone}.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLeadSubmitted(false);
+                      setLeadForm({ name: "", phone: "", message: "" });
+                    }}
+                    className="text-xs text-[#A9BDE2] hover:text-white underline underline-offset-2 self-start sm:self-auto cursor-pointer"
+                  >
+                    Submit another request
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleLeadSubmit} className="space-y-2">
+                  <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+                    {/* Name Input */}
+                    <div className="relative flex-1 min-w-0">
+                      <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        required
+                        placeholder="Your Name *"
+                        value={leadForm.name}
+                        onChange={(e) => {
+                          setLeadError("");
+                          setLeadForm((prev) => ({ ...prev, name: e.target.value }));
+                        }}
+                        className="w-full bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm pl-10 pr-3.5 py-2.5 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-xs"
+                      />
+                    </div>
+
+                    {/* Phone Input */}
+                    <div className="relative flex-1 min-w-0">
+                      <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="tel"
+                        required
+                        placeholder="Phone Number *"
+                        value={leadForm.phone}
+                        onChange={(e) => {
+                          setLeadError("");
+                          setLeadForm((prev) => ({ ...prev, phone: e.target.value }));
+                        }}
+                        className="w-full bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm pl-10 pr-3.5 py-2.5 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-xs"
+                      />
+                    </div>
+
+                    {/* Message Input (Optional) */}
+                    <div className="relative flex-[1.2] min-w-0">
+                      <MessageSquare className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        placeholder="Message (Optional)"
+                        value={leadForm.message}
+                        onChange={(e) => setLeadForm((prev) => ({ ...prev, message: e.target.value }))}
+                        className="w-full bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm pl-10 pr-3.5 py-2.5 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-xs"
+                      />
+                    </div>
+
+                    {/* Submit Button */}
+                    <button
+                      type="submit"
+                      disabled={leadSubmitting}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-all shrink-0 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap"
+                    >
+                      {leadSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Submitting...</span>
+                        </>
+                      ) : (
+                        <>
+                          <PhoneCall className="w-4 h-4" />
+                          <span>Request Callback</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {leadError && (
+                    <p className="text-xs text-rose-300 font-medium pt-1">{leadError}</p>
+                  )}
+                </form>
+              )}
             </div>
           </div>
 
