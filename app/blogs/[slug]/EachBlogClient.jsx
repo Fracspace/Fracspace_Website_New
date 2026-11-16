@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import axios from "axios";
+import dynamic from "next/dynamic";
+import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 import { 
   Calendar, 
   Clock, 
@@ -24,10 +27,15 @@ import {
   Phone,
   MessageSquare,
   PhoneCall,
-  Loader2
+  Loader2,
+  AlertCircle,
+  CheckCircle2
 } from "lucide-react";
 import { useDownloadApp } from "@/context/DownloadAppContext";
 import { blogTopics } from "@/data/blogsData";
+import { sendOtpApi, verifyOtpApi } from "@/utils/otpService";
+
+const OtpModal = dynamic(() => import("@/components/ui/OtpModal"), { ssr: false });
 
 const ENQUIRY_API = "https://apitest.fracspace.com/api/v1/webApi/enquiryFormRegardingCoownership";
 
@@ -98,6 +106,197 @@ export default function EachBlogClient({ post, relatedPosts }) {
       navigator.clipboard.writeText(window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
+    }
+  };
+
+  // Sidebar Sticky Enquiry Form State
+  const [sidebarForm, setSidebarForm] = useState({
+    name: "",
+    contact: "",
+    countryCode: "+91",
+    phoneNumber: "",
+    message: "",
+    agreeToContact: true
+  });
+  const [sidebarSubmitting, setSidebarSubmitting] = useState(false);
+  const [sidebarSubmitted, setSidebarSubmitted] = useState(false);
+  const [sidebarError, setSidebarError] = useState("");
+
+  // OTP Verification state
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendSuccess, setResendSuccess] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [timer, setTimer] = useState(0);
+
+  // Countdown timer for OTP resend
+  useEffect(() => {
+    let interval;
+    if (timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [timer]);
+
+  const handleSidebarPhoneChange = (value, country) => {
+    const dialCode = country?.dialCode || "91";
+    const cleanDigits = (value || "").replace(/\D/g, "");
+    const phone = cleanDigits.startsWith(dialCode) ? cleanDigits.slice(dialCode.length) : cleanDigits;
+    const formattedContact = value ? (value.startsWith("+") ? value : `+${value}`) : "";
+    const countryCode = `+${dialCode}`;
+
+    setSidebarError("");
+    setSidebarForm((prev) => ({
+      ...prev,
+      contact: formattedContact,
+      countryCode: countryCode,
+      phoneNumber: phone
+    }));
+  };
+
+  const executeSidebarSubmit = async () => {
+    setSidebarSubmitting(true);
+    setSidebarError("");
+
+    const cleanPhone = (sidebarForm.phoneNumber || "").trim().replace(/\D/g, "");
+    const fullContact = sidebarForm.contact || `${sidebarForm.countryCode} ${cleanPhone}`;
+
+    const payload = {
+      name: sidebarForm.name.trim(),
+      email: "",
+      phoneNumber: cleanPhone,
+      phone: fullContact,
+      contact: fullContact,
+      countryCode: sidebarForm.countryCode,
+      message: `[Blog Sidebar Enquiry: ${post.title}] ${sidebarForm.message.trim() || "User requested information / callback via blog sidebar form"}`,
+      agreeToContact: sidebarForm.agreeToContact
+    };
+
+    try {
+      await axios.post(ENQUIRY_API, payload, {
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": "Fracspace@2024"
+        }
+      });
+      setSidebarSubmitted(true);
+      setSidebarForm({
+        name: "",
+        contact: "",
+        countryCode: "+91",
+        phoneNumber: "",
+        message: "",
+        agreeToContact: true
+      });
+      setOtp("");
+      setShowOtpModal(false);
+    } catch (err) {
+      console.error("Sidebar enquiry submission error:", err);
+      setSidebarError(err.response?.data?.message || err.message || "Failed to submit enquiry. Please try again.");
+    } finally {
+      setSidebarSubmitting(false);
+    }
+  };
+
+  const handleSidebarSubmit = async (e) => {
+    e.preventDefault();
+    setSidebarError("");
+
+    if (!sidebarForm.name.trim()) {
+      setSidebarError("Please enter your name.");
+      return;
+    }
+
+    const cleanPhone = (sidebarForm.phoneNumber || "").trim().replace(/\D/g, "");
+    if (!cleanPhone) {
+      setSidebarError("Please enter your contact number.");
+      return;
+    }
+
+    const isIndian =
+      sidebarForm.countryCode === "+91" ||
+      (sidebarForm.contact ? sidebarForm.contact.startsWith("+91") || sidebarForm.contact.startsWith("91") : true);
+
+    if (isIndian) {
+      if (cleanPhone.length !== 10) {
+        setSidebarError("Please enter a valid 10-digit Indian mobile number.");
+        return;
+      }
+
+      setOtpLoading(true);
+      setOtpError("");
+      setResendSuccess("");
+      setOtp("");
+
+      const fullContact = sidebarForm.contact || `+91${cleanPhone}`;
+      try {
+        await sendOtpApi(fullContact);
+        setTimer(30);
+        setShowOtpModal(true);
+      } catch (err) {
+        console.error("Send OTP error:", err);
+        setSidebarError(err.message || "Failed to send verification OTP. Please check your mobile number.");
+      } finally {
+        setOtpLoading(false);
+      }
+      return;
+    }
+
+    // International numbers: submit directly
+    await executeSidebarSubmit();
+  };
+
+  const handleVerifyOtp = async () => {
+    const cleanOtp = otp.trim();
+    if (!cleanOtp || cleanOtp.length !== 6) {
+      setOtpError("Please enter a valid 6-digit OTP.");
+      return;
+    }
+
+    setOtpLoading(true);
+    setOtpError("");
+    const cleanPhone = (sidebarForm.phoneNumber || "").replace(/\D/g, "");
+    const fullContact = sidebarForm.contact || `+91${cleanPhone}`;
+
+    try {
+      const res = await verifyOtpApi(fullContact, cleanOtp);
+      if (res && res.success !== false) {
+        setShowOtpModal(false);
+        await executeSidebarSubmit();
+      } else {
+        setOtpError(res?.message || "Invalid OTP. Please try again.");
+      }
+    } catch (err) {
+      console.error("Verify OTP error:", err);
+      setOtpError(err.message || "Invalid OTP. Please try again.");
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (timer > 0 || resendLoading) return;
+    setResendLoading(true);
+    setOtpError("");
+    setResendSuccess("");
+
+    const cleanPhone = (sidebarForm.phoneNumber || "").replace(/\D/g, "");
+    const fullContact = sidebarForm.contact || `+91${cleanPhone}`;
+
+    try {
+      await sendOtpApi(fullContact);
+      setTimer(30);
+      setResendSuccess("A new OTP has been sent successfully!");
+      setTimeout(() => setResendSuccess(""), 4000);
+    } catch (err) {
+      console.error("Resend OTP error:", err);
+      setOtpError(err.message || "Failed to resend OTP.");
+    } finally {
+      setResendLoading(false);
     }
   };
 
@@ -313,36 +512,6 @@ export default function EachBlogClient({ post, relatedPosts }) {
                   ))}
                 </ul>
               </section>
-            )}
-
-            {/* Mobile Table of Contents (Shown before article body on mobile, hidden on desktop) */}
-            {post.tableOfContents && post.tableOfContents.length > 0 && (
-              <details
-                className="block lg:hidden bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl p-5 shadow-xs group"
-                open
-              >
-                <summary className="flex items-center justify-between cursor-pointer font-jakarta text-sm font-bold text-[#0B2452] uppercase tracking-wider list-none select-none">
-                  <div className="flex items-center gap-2">
-                    <List className="w-4 h-4 text-[#16418C]" />
-                    <span>Table of Contents</span>
-                    <span className="text-[11px] font-normal normal-case text-[#64748B] font-manrope">
-                      ({post.tableOfContents.length} sections)
-                    </span>
-                  </div>
-                  <ChevronDown className="w-4 h-4 transition-transform duration-200 group-open:rotate-180 text-[#16418C]" />
-                </summary>
-                <nav className="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2 max-h-[50vh] overflow-y-auto pr-1">
-                  {post.tableOfContents.map((item, idx) => (
-                    <a
-                      key={idx}
-                      href={`#${item.id}`}
-                      className="block text-xs text-[#475569] hover:text-[#16418C] hover:font-semibold transition-colors py-1.5 leading-snug"
-                    >
-                      {item.label}
-                    </a>
-                  ))}
-                </nav>
-              </details>
             )}
 
             {/* Dynamic Body Content Blocks */}
@@ -707,25 +876,163 @@ export default function EachBlogClient({ post, relatedPosts }) {
           {/* Sticky Sidebar (4 Columns) */}
           <aside className="lg:col-span-4 space-y-8 lg:sticky lg:top-28">
             
-            {/* Desktop Table of Contents Widget (Hidden on mobile) */}
-            {post.tableOfContents && post.tableOfContents.length > 0 && (
-              <div className="hidden lg:block bg-[#F8FAFC] border border-[#E2E8F0] rounded-3xl p-6 shadow-xs max-h-[70vh] overflow-y-auto">
-                <h3 className="font-jakarta text-sm font-bold text-[#0B2452] uppercase tracking-wider mb-4 pb-2 border-b border-[#E2E8F0]">
-                  Table of Contents
-                </h3>
-                <nav className="space-y-2">
-                  {post.tableOfContents.map((item, idx) => (
-                    <a
-                      key={idx}
-                      href={`#${item.id}`}
-                      className="block text-xs text-[#475569] hover:text-[#16418C] hover:font-semibold transition-colors py-1 leading-snug"
+            {/* Sticky Request Information Form (OTP-Verified) */}
+            <div className="bg-white p-6 sm:p-7 rounded-3xl border border-gray-100 shadow-xl shadow-blue-900/5 relative overflow-hidden">
+              <div className="absolute top-0 inset-x-0 h-1.5 bg-[#021265]"></div>
+
+              <h2 className="font-jakarta text-2xl font-bold text-gray-900 mb-5">
+                Request Information
+              </h2>
+
+              {sidebarSubmitted ? (
+                <div className="p-4 bg-emerald-50 text-emerald-800 rounded-2xl text-xs flex flex-col gap-2.5 border border-emerald-100">
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-sm text-emerald-950">Verified Enquiry Received!</p>
+                      <p className="text-emerald-700 mt-0.5 leading-relaxed">
+                        We have received your verified enquiry. A Fracspace investment specialist will connect with you shortly.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarSubmitted(false);
+                      setSidebarForm({
+                        name: "",
+                        contact: "",
+                        countryCode: "+91",
+                        phoneNumber: "",
+                        message: "",
+                        agreeToContact: true
+                      });
+                    }}
+                    className="text-xs font-semibold text-[#0B2452] underline underline-offset-2 self-start cursor-pointer mt-1"
+                  >
+                    Submit another request
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSidebarSubmit} className="space-y-4">
+                  {sidebarError && (
+                    <div className="p-3 bg-red-50 text-red-600 rounded-xl text-xs flex items-center gap-2 border border-red-100">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{sidebarError}</span>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                      NAME
+                    </label>
+                    <input
+                      type="text"
+                      name="name"
+                      placeholder="Enter Your Name"
+                      value={sidebarForm.name}
+                      onChange={(e) => {
+                        setSidebarError("");
+                        setSidebarForm((prev) => ({ ...prev, name: e.target.value }));
+                      }}
+                      required
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-900/10 focus:border-[#021265] transition outline-none text-sm text-gray-800 font-medium"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                      CONTACT NUMBER *
+                    </label>
+                    <div className="relative">
+                      <PhoneInput
+                        country={"in"}
+                        value={sidebarForm.contact ? sidebarForm.contact.replace(/^\+/, "") : ""}
+                        onChange={handleSidebarPhoneChange}
+                        enableSearch={true}
+                        searchPlaceholder="Search country..."
+                        inputProps={{
+                          required: true,
+                          name: "phoneNumber"
+                        }}
+                        inputStyle={{
+                          width: "100%",
+                          height: "48px",
+                          fontSize: "0.875rem",
+                          backgroundColor: "#F9FAFB",
+                          borderColor: "#E5E7EB",
+                          borderRadius: "1rem",
+                          color: "#1F2937",
+                          fontFamily: "inherit"
+                        }}
+                        buttonStyle={{
+                          backgroundColor: "#F9FAFB",
+                          borderColor: "#E5E7EB",
+                          borderTopLeftRadius: "1rem",
+                          borderBottomLeftRadius: "1rem"
+                        }}
+                        dropdownStyle={{
+                          borderRadius: "1rem",
+                          boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)",
+                          zIndex: 50
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                      MESSAGE (OPTIONAL)
+                    </label>
+                    <textarea
+                      name="message"
+                      rows={3}
+                      placeholder="Enter your message or investment query (optional)"
+                      value={sidebarForm.message}
+                      onChange={(e) => setSidebarForm((prev) => ({ ...prev, message: e.target.value }))}
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-900/10 focus:border-[#021265] transition outline-none text-sm text-gray-800 font-medium resize-none"
+                    />
+                  </div>
+
+                  <div className="flex items-start gap-2.5 pt-1">
+                    <input
+                      type="checkbox"
+                      id="sidebarAgree"
+                      name="agreeToContact"
+                      checked={sidebarForm.agreeToContact}
+                      onChange={(e) => setSidebarForm((prev) => ({ ...prev, agreeToContact: e.target.checked }))}
+                      required
+                      className="w-4 h-4 border-gray-300 rounded text-blue-900 focus:ring-blue-900/25 mt-0.5 cursor-pointer accent-[#021265]"
+                    />
+                    <label htmlFor="sidebarAgree" className="text-[11px] text-gray-400 leading-snug cursor-pointer select-none">
+                      By submitting your contact details, you authorize Fracspace and its representatives to contact you.
+                    </label>
+                  </div>
+
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      disabled={sidebarSubmitting || otpLoading}
+                      className="w-full py-3.5 px-4 rounded-2xl bg-[#021265] hover:bg-[#000833] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#021265]/20 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                     >
-                      {item.label}
-                    </a>
-                  ))}
-                </nav>
-              </div>
-            )}
+                      {otpLoading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Sending OTP...</span>
+                        </>
+                      ) : sidebarSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Submitting...</span>
+                        </>
+                      ) : (
+                        <span>Submit Request</span>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
 
             {/* Explore Properties CTA Card */}
             <div className="bg-gradient-to-br from-[#071A38] to-[#123068] text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
@@ -896,6 +1203,22 @@ export default function EachBlogClient({ post, relatedPosts }) {
           </div>
         </section>
       )}
+
+      {/* OTP Verification Modal */}
+      <OtpModal
+        isOpen={showOtpModal}
+        onClose={() => setShowOtpModal(false)}
+        phoneNumber={sidebarForm.contact || (sidebarForm.phoneNumber ? `+91 ${sidebarForm.phoneNumber}` : "")}
+        otp={otp}
+        setOtp={setOtp}
+        onVerify={handleVerifyOtp}
+        loading={otpLoading}
+        error={otpError}
+        onResend={handleResendOtp}
+        resendLoading={resendLoading}
+        resendSuccess={resendSuccess}
+        timer={timer}
+      />
 
     </div>
   );
