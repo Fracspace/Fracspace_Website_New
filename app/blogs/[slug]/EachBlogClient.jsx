@@ -282,19 +282,24 @@ export default function EachBlogClient({ post, relatedPosts }) {
     const cleanPhone = cleanDigits.startsWith("91") && cleanDigits.length > 10 ? cleanDigits.slice(2) : cleanDigits;
     const fullPhone = leadForm.phone.startsWith("+") ? leadForm.phone : `+91 ${cleanPhone}`;
 
+    const payload = {
+      name: leadForm.name.trim(),
+      email: leadForm.email.trim(),
+      phoneNumber: cleanPhone,
+      phone: fullPhone,
+      contact: fullPhone,
+      countryCode: "+91",
+      message: `[Blog Callback: ${post.title}] ${leadForm.message.trim() || "User requested a callback / know more via the blog page"}`,
+      agreeToContact: true
+    };
+
+    console.log("🚀 [Blog Callback Form] Submitting payload to:", ENQUIRY_API);
+    console.log("📋 [Blog Callback Form] Payload:", payload);
+
     try {
-      await axios.post(
+      const response = await axios.post(
         ENQUIRY_API,
-        {
-          name: leadForm.name.trim(),
-          email: leadForm.email.trim(),
-          phoneNumber: cleanPhone,
-          phone: fullPhone,
-          contact: fullPhone,
-          countryCode: "+91",
-          message: `[Blog Callback: ${post.title}] ${leadForm.message.trim() || "User requested a callback / know more via the blog page"}`,
-          agreeToContact: true
-        },
+        payload,
         {
           headers: {
             "Content-Type": "application/json",
@@ -302,12 +307,13 @@ export default function EachBlogClient({ post, relatedPosts }) {
           }
         }
       );
+      console.log("✅ [Blog Callback Form] Submitted successfully:", response.data);
       setLeadSubmitted(true);
       setLeadForm({ name: "", phone: "", email: "", message: "" });
       setOtp("");
       setShowOtpModal(false);
     } catch (err) {
-      console.error("Lead submission error:", err);
+      console.error("❌ [Blog Callback Form] Submission error:", err.response?.data || err.message || err);
       setLeadError(err.response?.data?.message || "Failed to submit request. Please try again.");
     } finally {
       setLeadSubmitting(false);
@@ -419,13 +425,17 @@ export default function EachBlogClient({ post, relatedPosts }) {
       agreeToContact: sidebarForm.agreeToContact
     };
 
+    console.log("🚀 [Blog Sidebar Form] Submitting payload to:", ENQUIRY_API);
+    console.log("📋 [Blog Sidebar Form] Payload:", payload);
+
     try {
-      await axios.post(ENQUIRY_API, payload, {
+      const response = await axios.post(ENQUIRY_API, payload, {
         headers: {
           "Content-Type": "application/json",
           "x-api-key": "Fracspace@2024"
         }
       });
+      console.log("✅ [Blog Sidebar Form] Submitted successfully:", response.data);
       setSidebarSubmitted(true);
       setInContentSubmitted(true);
       setSidebarForm({
@@ -440,7 +450,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
       setOtp("");
       setShowOtpModal(false);
     } catch (err) {
-      console.error("Sidebar enquiry submission error:", err);
+      console.error("❌ [Blog Sidebar Form] Submission error:", err.response?.data || err.message || err);
       setSidebarError(err.response?.data?.message || err.message || "Failed to submit enquiry. Please try again.");
     } finally {
       setSidebarSubmitting(false);
@@ -545,13 +555,17 @@ export default function EachBlogClient({ post, relatedPosts }) {
       agreeToContact: inContentForm.agreeToContact
     };
 
+    console.log("🚀 [Blog In-Content Form] Submitting payload to:", ENQUIRY_API);
+    console.log("📋 [Blog In-Content Form] Payload:", payload);
+
     try {
-      await axios.post(ENQUIRY_API, payload, {
+      const response = await axios.post(ENQUIRY_API, payload, {
         headers: {
           "Content-Type": "application/json",
           "x-api-key": "Fracspace@2024"
         }
       });
+      console.log("✅ [Blog In-Content Form] Submitted successfully:", response.data);
       setInContentSubmitted(true);
       setSidebarSubmitted(true);
       setInContentForm({
@@ -566,7 +580,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
       setOtp("");
       setShowOtpModal(false);
     } catch (err) {
-      console.error("In-content enquiry submission error:", err);
+      console.error("❌ [Blog In-Content Form] Submission error:", err.response?.data || err.message || err);
       setInContentError(err.response?.data?.message || err.message || "Failed to submit enquiry. Please try again.");
     } finally {
       setInContentSubmitting(false);

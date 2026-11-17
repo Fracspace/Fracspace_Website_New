@@ -161,19 +161,23 @@ function PropertyDetailsContent() {
       agreeToContact: formData.agreeToContact
     };
 
+    console.log("🚀 [Property Enquiry Form] Submitting payload to:", ENQUIRY_API);
+    console.log("📋 [Property Enquiry Form] Payload:", payload);
+
     try {
-      await axios.post(ENQUIRY_API, payload, {
+      const response = await axios.post(ENQUIRY_API, payload, {
         headers: {
           "Content-Type": "application/json",
           "x-api-key": "Fracspace@2024"
         }
       });
+      console.log("✅ [Property Enquiry Form] Submitted successfully:", response.data);
       setFormSubmitted(true);
       setFormData(initialState);
       setOtp("");
       setShowOtpModal(false);
     } catch (err) {
-      console.error("Enquiry form error:", err);
+      console.error("❌ [Property Enquiry Form] Submission error:", err.response?.data || err.message || err);
       setFormError(err.response?.data?.message || err.message || "Failed to submit enquiry. Please try again.");
     } finally {
       setSubmitting(false);

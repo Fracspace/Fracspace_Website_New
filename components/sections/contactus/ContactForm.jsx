@@ -82,19 +82,24 @@ function ContactForm() {
     const cleanPhone = (formData.phone || "").replace(/\D/g, "");
     const fullContact = formData.contact || `${formData.countryCode} ${cleanPhone}`;
 
+    const payload = {
+      name: formData.name,
+      email: formData.email,
+      phoneNumber: cleanPhone,
+      countryCode: formData.countryCode,
+      contact: fullContact,
+      phone: fullContact,
+      message: `[Contact Page Form] [Topic: ${formData.topic}] ${formData.message.trim() || "User submitted form via contact page"}`,
+      agreeToContact: true
+    };
+
+    console.log("🚀 [Contact Us Form] Submitting payload to:", ENQUIRY_API);
+    console.log("📋 [Contact Us Form] Payload:", payload);
+
     try {
-      await axios.post(
+      const response = await axios.post(
         ENQUIRY_API,
-        {
-          name: formData.name,
-          email: formData.email,
-          phoneNumber: cleanPhone,
-          countryCode: formData.countryCode,
-          contact: fullContact,
-          phone: fullContact,
-          message: `[Contact Page Form] [Topic: ${formData.topic}] ${formData.message.trim() || "User submitted form via contact page"}`,
-          agreeToContact: true
-        },
+        payload,
         {
           headers: {
             "Content-Type": "application/json",
@@ -102,6 +107,7 @@ function ContactForm() {
           }
         }
       );
+      console.log("✅ [Contact Us Form] Submitted successfully:", response.data);
       setSent(true);
       setFormData({
         name: "",
@@ -115,7 +121,7 @@ function ContactForm() {
       setOtp("");
       setShowOtpModal(false);
     } catch (err) {
-      console.error("Form error:", err);
+      console.error("❌ [Contact Us Form] Submission error:", err.response?.data || err.message || err);
       setError(err.response?.data?.message || err.message || "Failed to submit enquiry. Please try again.");
     } finally {
       setSubmitting(false);
