@@ -103,24 +103,19 @@ function FloatingWidgets() {
     const cleanPhone = (formData.phone || "").replace(/\D/g, "");
     const fullPhone = formData.contact || `${formData.countryCode} ${cleanPhone}`;
 
-    const payload = {
-      name: formData.name,
-      email: formData.email,
-      phoneNumber: cleanPhone,
-      countryCode: formData.countryCode,
-      contact: fullPhone,
-      phone: fullPhone,
-      message: `[Investment Enquiry Popup Form] ${formData.message.trim() || "General investment enquiry via popup widget"}`,
-      agreeToContact: true
-    };
-
-    console.log("🚀 [Investment Enquiry Popup Form] Submitting payload to:", ENQUIRY_API);
-    console.log("📋 [Investment Enquiry Popup Form] Payload:", payload);
-
     try {
-      const response = await axios.post(
+      await axios.post(
         ENQUIRY_API,
-        payload,
+        {
+          name: formData.name,
+          email: formData.email,
+          phoneNumber: cleanPhone,
+          countryCode: formData.countryCode,
+          contact: fullPhone,
+          phone: fullPhone,
+          message: `[Investment Enquiry Popup Form] ${formData.message.trim() || "General investment enquiry via popup widget"}`,
+          agreeToContact: true
+        },
         {
           headers: {
             "Content-Type": "application/json",
@@ -128,13 +123,12 @@ function FloatingWidgets() {
           }
         }
       );
-      console.log("✅ [Investment Enquiry Popup Form] Submitted successfully:", response.data);
       setSent(true);
       setFormData({ name: "", email: "", countryCode: "+91", contact: "", phone: "", message: "" });
       setOtp("");
       setShowOtpModal(false);
     } catch (err) {
-      console.error("❌ [Investment Enquiry Popup Form] Submission error:", err.response?.data || err.message || err);
+      console.error("Enquiry submission error:", err);
       setError(err.response?.data?.message || err.message || "Failed to submit enquiry. Please try again.");
     } finally {
       setIsSubmitting(false);
