@@ -92,7 +92,7 @@ function ContactForm() {
           countryCode: formData.countryCode,
           contact: fullContact,
           phone: fullContact,
-          message: `[Topic: ${formData.topic}] ${formData.message}`,
+          message: `[Contact Page Form] [Topic: ${formData.topic}] ${formData.message.trim() || "User submitted message via contact page"}`,
           agreeToContact: true
         },
         {

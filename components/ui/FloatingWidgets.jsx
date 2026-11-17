@@ -113,7 +113,7 @@ function FloatingWidgets() {
           countryCode: formData.countryCode,
           contact: fullPhone,
           phone: fullPhone,
-          message: formData.message || "General investment enquiry via popup widget",
+          message: `[Investment Enquiry Popup Form] ${formData.message.trim() || "General investment enquiry via popup widget"}`,
           agreeToContact: true
         },
         {
