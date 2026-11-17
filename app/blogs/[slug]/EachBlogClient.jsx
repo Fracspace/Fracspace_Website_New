@@ -55,25 +55,36 @@ export default function EachBlogClient({ post, relatedPosts }) {
   const [leadSubmitted, setLeadSubmitted] = useState(false);
   const [leadError, setLeadError] = useState("");
 
-  const handleLeadSubmit = async (e) => {
-    e.preventDefault();
+  // Shared OTP Verification state
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [otpSource, setOtpSource] = useState(null); // "lead" | "sidebar"
+  const [otpActivePhone, setOtpActivePhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
+  const [resendSuccess, setResendSuccess] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [timer, setTimer] = useState(0);
+
+  // Countdown timer for OTP resend
+  useEffect(() => {
+    let interval;
+    if (timer > 0) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [timer]);
+
+  const executeLeadSubmit = async () => {
+    setLeadSubmitting(true);
     setLeadError("");
 
-    if (!leadForm.name.trim()) {
-      setLeadError("Please enter your name.");
-      return;
-    }
-
     const cleanDigits = leadForm.phone.replace(/\D/g, "");
-    if (cleanDigits.length < 10) {
-      setLeadError("Please enter a valid 10-digit phone number.");
-      return;
-    }
-
     const cleanPhone = cleanDigits.startsWith("91") && cleanDigits.length > 10 ? cleanDigits.slice(2) : cleanDigits;
     const fullPhone = leadForm.phone.startsWith("+") ? leadForm.phone : `+91 ${cleanPhone}`;
 
-    setLeadSubmitting(true);
     try {
       await axios.post(
         ENQUIRY_API,
@@ -95,12 +106,64 @@ export default function EachBlogClient({ post, relatedPosts }) {
         }
       );
       setLeadSubmitted(true);
+      setLeadForm({ name: "", phone: "", email: "", message: "" });
+      setOtp("");
+      setShowOtpModal(false);
     } catch (err) {
       console.error("Lead submission error:", err);
       setLeadError(err.response?.data?.message || "Failed to submit request. Please try again.");
     } finally {
       setLeadSubmitting(false);
     }
+  };
+
+  const handleLeadSubmit = async (e) => {
+    e.preventDefault();
+    setLeadError("");
+
+    if (!leadForm.name.trim()) {
+      setLeadError("Please enter your name.");
+      return;
+    }
+
+    const cleanDigits = leadForm.phone.replace(/\D/g, "");
+    if (cleanDigits.length < 10) {
+      setLeadError("Please enter a valid 10-digit phone number.");
+      return;
+    }
+
+    const cleanPhone = cleanDigits.startsWith("91") && cleanDigits.length > 10 ? cleanDigits.slice(2) : cleanDigits;
+    const fullContact = cleanPhone.length === 10 ? `+91${cleanPhone}` : (leadForm.phone.startsWith("+") ? leadForm.phone : `+${cleanDigits}`);
+    const isIndian = fullContact.startsWith("+91") || cleanDigits.length === 10;
+
+    if (isIndian) {
+      if (cleanPhone.length !== 10) {
+        setLeadError("Please enter a valid 10-digit Indian mobile number.");
+        return;
+      }
+
+      setOtpSource("lead");
+      setOtpActivePhone(fullContact);
+      setOtpLoading(true);
+      setOtpError("");
+      setResendSuccess("");
+      setOtp("");
+
+      try {
+        await sendOtpApi(fullContact);
+        setTimer(30);
+        setShowOtpModal(true);
+      } catch (err) {
+        console.error("Send OTP error:", err);
+        setLeadError(err.message || "Failed to send verification OTP. Please check your mobile number.");
+      } finally {
+        setOtpLoading(false);
+      }
+      return;
+    }
+
+    // International numbers: submit directly
+    await executeLeadSubmit();
   };
 
   const handleCopyLink = () => {
@@ -124,26 +187,6 @@ export default function EachBlogClient({ post, relatedPosts }) {
   const [sidebarSubmitting, setSidebarSubmitting] = useState(false);
   const [sidebarSubmitted, setSidebarSubmitted] = useState(false);
   const [sidebarError, setSidebarError] = useState("");
-
-  // OTP Verification state
-  const [showOtpModal, setShowOtpModal] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [otpLoading, setOtpLoading] = useState(false);
-  const [resendLoading, setResendLoading] = useState(false);
-  const [resendSuccess, setResendSuccess] = useState("");
-  const [otpError, setOtpError] = useState("");
-  const [timer, setTimer] = useState(0);
-
-  // Countdown timer for OTP resend
-  useEffect(() => {
-    let interval;
-    if (timer > 0) {
-      interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [timer]);
 
   const handleSidebarPhoneChange = (value, country) => {
     const dialCode = country?.dialCode || "91";
@@ -231,12 +274,14 @@ export default function EachBlogClient({ post, relatedPosts }) {
         return;
       }
 
+      const fullContact = sidebarForm.contact || `+91${cleanPhone}`;
+      setOtpSource("sidebar");
+      setOtpActivePhone(fullContact);
       setOtpLoading(true);
       setOtpError("");
       setResendSuccess("");
       setOtp("");
 
-      const fullContact = sidebarForm.contact || `+91${cleanPhone}`;
       try {
         await sendOtpApi(fullContact);
         setTimer(30);
@@ -263,14 +308,16 @@ export default function EachBlogClient({ post, relatedPosts }) {
 
     setOtpLoading(true);
     setOtpError("");
-    const cleanPhone = (sidebarForm.phoneNumber || "").replace(/\D/g, "");
-    const fullContact = sidebarForm.contact || `+91${cleanPhone}`;
 
     try {
-      const res = await verifyOtpApi(fullContact, cleanOtp);
+      const res = await verifyOtpApi(otpActivePhone, cleanOtp);
       if (res && res.success !== false) {
         setShowOtpModal(false);
-        await executeSidebarSubmit();
+        if (otpSource === "lead") {
+          await executeLeadSubmit();
+        } else {
+          await executeSidebarSubmit();
+        }
       } else {
         setOtpError(res?.message || "Invalid OTP. Please try again.");
       }
@@ -283,16 +330,13 @@ export default function EachBlogClient({ post, relatedPosts }) {
   };
 
   const handleResendOtp = async () => {
-    if (timer > 0 || resendLoading) return;
+    if (timer > 0 || resendLoading || !otpActivePhone) return;
     setResendLoading(true);
     setOtpError("");
     setResendSuccess("");
 
-    const cleanPhone = (sidebarForm.phoneNumber || "").replace(/\D/g, "");
-    const fullContact = sidebarForm.contact || `+91${cleanPhone}`;
-
     try {
-      await sendOtpApi(fullContact);
+      await sendOtpApi(otpActivePhone);
       setTimer(30);
       setResendSuccess("A new OTP has been sent successfully!");
       setTimeout(() => setResendSuccess(""), 4000);
@@ -463,13 +507,18 @@ export default function EachBlogClient({ post, relatedPosts }) {
                     {/* Submit Button */}
                     <button
                       type="submit"
-                      disabled={leadSubmitting}
+                      disabled={leadSubmitting || (otpLoading && otpSource === "lead")}
                       className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-all shrink-0 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap"
                     >
                       {leadSubmitting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
                           <span>Submitting...</span>
+                        </>
+                      ) : (otpLoading && otpSource === "lead") ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Sending OTP...</span>
                         </>
                       ) : (
                         <>
@@ -1253,8 +1302,12 @@ export default function EachBlogClient({ post, relatedPosts }) {
       {/* OTP Verification Modal */}
       <OtpModal
         isOpen={showOtpModal}
-        onClose={() => setShowOtpModal(false)}
-        phoneNumber={sidebarForm.contact || (sidebarForm.phoneNumber ? `+91 ${sidebarForm.phoneNumber}` : "")}
+        onClose={() => {
+          setShowOtpModal(false);
+          setOtp("");
+          setOtpError("");
+        }}
+        phoneNumber={otpActivePhone}
         otp={otp}
         setOtp={setOtp}
         onVerify={handleVerifyOtp}
