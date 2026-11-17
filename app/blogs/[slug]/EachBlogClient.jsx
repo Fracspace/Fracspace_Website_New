@@ -25,6 +25,7 @@ import {
   List,
   User,
   Phone,
+  Mail,
   MessageSquare,
   PhoneCall,
   Loader2,
@@ -47,6 +48,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
   const [leadForm, setLeadForm] = useState({
     name: "",
     phone: "",
+    email: "",
     message: ""
   });
   const [leadSubmitting, setLeadSubmitting] = useState(false);
@@ -77,7 +79,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
         ENQUIRY_API,
         {
           name: leadForm.name.trim(),
-          email: "",
+          email: leadForm.email.trim(),
           phoneNumber: cleanPhone,
           phone: fullPhone,
           contact: fullPhone,
@@ -387,7 +389,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
                     type="button"
                     onClick={() => {
                       setLeadSubmitted(false);
-                      setLeadForm({ name: "", phone: "", message: "" });
+                      setLeadForm({ name: "", phone: "", email: "", message: "" });
                     }}
                     className="text-xs text-[#A9BDE2] hover:text-white underline underline-offset-2 self-start sm:self-auto cursor-pointer"
                   >
@@ -429,8 +431,23 @@ export default function EachBlogClient({ post, relatedPosts }) {
                       />
                     </div>
 
+                    {/* Email Input */}
+                    <div className="relative flex-1 min-w-0">
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="email"
+                        placeholder="Email Address"
+                        value={leadForm.email}
+                        onChange={(e) => {
+                          setLeadError("");
+                          setLeadForm((prev) => ({ ...prev, email: e.target.value }));
+                        }}
+                        className="w-full bg-white text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm pl-10 pr-3.5 py-2.5 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-xs"
+                      />
+                    </div>
+
                     {/* Message Input (Optional) */}
-                    <div className="relative flex-[1.2] min-w-0">
+                    <div className="relative flex-1 min-w-0">
                       <MessageSquare className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
