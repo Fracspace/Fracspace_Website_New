@@ -117,6 +117,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
     contact: "",
     countryCode: "+91",
     phoneNumber: "",
+    email: "",
     message: "",
     agreeToContact: true
   });
@@ -169,7 +170,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
 
     const payload = {
       name: sidebarForm.name.trim(),
-      email: "",
+      email: sidebarForm.email.trim(),
       phoneNumber: cleanPhone,
       phone: fullContact,
       contact: fullContact,
@@ -191,6 +192,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
         contact: "",
         countryCode: "+91",
         phoneNumber: "",
+        email: "",
         message: "",
         agreeToContact: true
       });
@@ -930,6 +932,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
                         contact: "",
                         countryCode: "+91",
                         phoneNumber: "",
+                        email: "",
                         message: "",
                         agreeToContact: true
                       });
@@ -1004,6 +1007,23 @@ export default function EachBlogClient({ post, relatedPosts }) {
                         }}
                       />
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10.5px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                      EMAIL ADDRESS
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      placeholder="Enter Your Email ID"
+                      value={sidebarForm.email}
+                      onChange={(e) => {
+                        setSidebarError("");
+                        setSidebarForm((prev) => ({ ...prev, email: e.target.value }));
+                      }}
+                      className="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-[#D5DFEE] hover:border-[#BACFEA] focus:border-[#0B2452] rounded-xl focus:bg-white focus:ring-2 focus:ring-[#0B2452]/10 transition outline-none text-xs sm:text-sm text-gray-800 font-medium"
+                    />
                   </div>
 
                   <div>
