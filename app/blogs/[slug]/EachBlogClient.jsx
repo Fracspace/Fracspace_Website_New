@@ -313,7 +313,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
           }}
         ></div>
 
-        <div className="relative max-w-[1100px] mx-auto">
+        <div className="relative max-w-[1240px] mx-auto">
           
           {/* Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#A9BDE2] mb-6 flex-wrap">
@@ -473,7 +473,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
       </header>
 
       {/* Main Content Layout */}
-      <main className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <main className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         
         {/* Featured Hero Image */}
         <figure className="relative w-full aspect-[16/9] max-h-[500px] rounded-3xl overflow-hidden border border-[#E7EBF2] shadow-xl mb-12 bg-[#EEF2F8]">
@@ -489,10 +489,10 @@ export default function EachBlogClient({ post, relatedPosts }) {
           </figcaption>
         </figure>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
-          {/* Main Article Body (8 Columns) */}
-          <article className="lg:col-span-8 space-y-8 text-[#334155] leading-relaxed">
+          {/* Main Article Body (7 Columns) */}
+          <article className="lg:col-span-7 xl:col-span-7 space-y-8 text-[#334155] leading-relaxed">
             
             {/* Key Takeaways Callout Card */}
             {post.keyTakeaways && post.keyTakeaways.length > 0 && (
@@ -873,24 +873,33 @@ export default function EachBlogClient({ post, relatedPosts }) {
 
           </article>
 
-          {/* Sticky Sidebar (4 Columns) */}
-          <aside className="lg:col-span-4 space-y-8 lg:sticky lg:top-28">
+          {/* Sticky Sidebar (5 Columns) */}
+          <aside className="lg:col-span-5 xl:col-span-5 space-y-6 lg:sticky lg:top-24">
             
             {/* Sticky Co-Ownership Opportunities Form (OTP-Verified) */}
-            <div className="bg-white p-6 sm:p-7 rounded-3xl border border-gray-100 shadow-xl shadow-blue-900/5 relative overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-1.5 bg-[#021265]"></div>
+            <div className="bg-white p-5 sm:p-6 rounded-3xl border-2 border-[#D4E2F5] shadow-xl shadow-[#0B2452]/8 relative overflow-hidden transition-all hover:border-[#BACFEA]">
+              <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#071A38] via-[#0B2452] to-[#16418C]"></div>
 
-              <h2 className="font-jakarta text-xl sm:text-2xl font-bold text-gray-900 mb-5 leading-tight">
-                Explore Co-Ownership Opportunities
-              </h2>
+              <div className="mb-3.5 pt-0.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#16418C] text-[10px] sm:text-[11px] font-bold tracking-wider uppercase mb-1.5 border border-[#D5E4F9]">
+                  <Sparkles className="w-3 h-3 text-amber-500" />
+                  <span>Curated Opportunities</span>
+                </span>
+                <h2 className="font-jakarta text-base sm:text-lg lg:text-xl font-bold text-[#0B2452] leading-snug">
+                  Explore Co-Ownership Opportunities
+                </h2>
+                <p className="text-[11px] sm:text-xs text-[#5C6B8A] mt-1 leading-relaxed">
+                  Get verified fractional assets, rental yields & transparent legal structures.
+                </p>
+              </div>
 
               {sidebarSubmitted ? (
-                <div className="p-4 bg-emerald-50 text-emerald-800 rounded-2xl text-xs flex flex-col gap-2.5 border border-emerald-100">
+                <div className="p-4 bg-emerald-50 text-emerald-800 rounded-2xl text-xs flex flex-col gap-2.5 border border-emerald-200">
                   <div className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 mt-0.5" />
                     <div>
                       <p className="font-bold text-sm text-emerald-950">Verified Enquiry Received!</p>
-                      <p className="text-emerald-700 mt-0.5 leading-relaxed">
+                      <p className="text-emerald-700 mt-0.5 leading-relaxed text-[11px] sm:text-xs">
                         We have received your verified enquiry. A Fracspace investment specialist will connect with you shortly.
                       </p>
                     </div>
@@ -914,16 +923,16 @@ export default function EachBlogClient({ post, relatedPosts }) {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSidebarSubmit} className="space-y-4">
+                <form onSubmit={handleSidebarSubmit} className="space-y-3">
                   {sidebarError && (
-                    <div className="p-3 bg-red-50 text-red-600 rounded-xl text-xs flex items-center gap-2 border border-red-100">
+                    <div className="p-2.5 bg-red-50 text-red-600 rounded-xl text-xs flex items-center gap-2 border border-red-200">
                       <AlertCircle className="w-4 h-4 shrink-0" />
                       <span>{sidebarError}</span>
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                    <label className="block text-[10.5px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                       NAME
                     </label>
                     <input
@@ -936,12 +945,12 @@ export default function EachBlogClient({ post, relatedPosts }) {
                         setSidebarForm((prev) => ({ ...prev, name: e.target.value }));
                       }}
                       required
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-900/10 focus:border-[#021265] transition outline-none text-sm text-gray-800 font-medium"
+                      className="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-[#D5DFEE] hover:border-[#BACFEA] focus:border-[#0B2452] rounded-xl focus:bg-white focus:ring-2 focus:ring-[#0B2452]/10 transition outline-none text-xs sm:text-sm text-gray-800 font-medium"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                    <label className="block text-[10.5px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                       CONTACT NUMBER *
                     </label>
                     <div className="relative">
@@ -957,22 +966,22 @@ export default function EachBlogClient({ post, relatedPosts }) {
                         }}
                         inputStyle={{
                           width: "100%",
-                          height: "48px",
-                          fontSize: "0.875rem",
-                          backgroundColor: "#F9FAFB",
-                          borderColor: "#E5E7EB",
-                          borderRadius: "1rem",
+                          height: "42px",
+                          fontSize: "0.8125rem",
+                          backgroundColor: "#F8FAFC",
+                          borderColor: "#D5DFEE",
+                          borderRadius: "0.75rem",
                           color: "#1F2937",
                           fontFamily: "inherit"
                         }}
                         buttonStyle={{
-                          backgroundColor: "#F9FAFB",
-                          borderColor: "#E5E7EB",
-                          borderTopLeftRadius: "1rem",
-                          borderBottomLeftRadius: "1rem"
+                          backgroundColor: "#F8FAFC",
+                          borderColor: "#D5DFEE",
+                          borderTopLeftRadius: "0.75rem",
+                          borderBottomLeftRadius: "0.75rem"
                         }}
                         dropdownStyle={{
-                          borderRadius: "1rem",
+                          borderRadius: "0.75rem",
                           boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1)",
                           zIndex: 50
                         }}
@@ -981,20 +990,20 @@ export default function EachBlogClient({ post, relatedPosts }) {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                    <label className="block text-[10.5px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                       MESSAGE (OPTIONAL)
                     </label>
-                    <textarea
+                    <input
+                      type="text"
                       name="message"
-                      rows={3}
                       placeholder="Enter your message or investment query (optional)"
                       value={sidebarForm.message}
                       onChange={(e) => setSidebarForm((prev) => ({ ...prev, message: e.target.value }))}
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-900/10 focus:border-[#021265] transition outline-none text-sm text-gray-800 font-medium resize-none"
+                      className="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-[#D5DFEE] hover:border-[#BACFEA] focus:border-[#0B2452] rounded-xl focus:bg-white focus:ring-2 focus:ring-[#0B2452]/10 transition outline-none text-xs sm:text-sm text-gray-800 font-medium"
                     />
                   </div>
 
-                  <div className="flex items-start gap-2.5 pt-1">
+                  <div className="flex items-start gap-2 pt-0.5">
                     <input
                       type="checkbox"
                       id="sidebarAgree"
@@ -1002,18 +1011,18 @@ export default function EachBlogClient({ post, relatedPosts }) {
                       checked={sidebarForm.agreeToContact}
                       onChange={(e) => setSidebarForm((prev) => ({ ...prev, agreeToContact: e.target.checked }))}
                       required
-                      className="w-4 h-4 border-gray-300 rounded text-blue-900 focus:ring-blue-900/25 mt-0.5 cursor-pointer accent-[#021265]"
+                      className="w-3.5 h-3.5 border-gray-300 rounded text-blue-900 focus:ring-blue-900/25 mt-0.5 cursor-pointer accent-[#021265]"
                     />
-                    <label htmlFor="sidebarAgree" className="text-[11px] text-gray-400 leading-snug cursor-pointer select-none">
+                    <label htmlFor="sidebarAgree" className="text-[10px] sm:text-[10.5px] text-gray-500 leading-snug cursor-pointer select-none">
                       By submitting your contact details, you authorize Fracspace and its representatives to contact you.
                     </label>
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-1">
                     <button
                       type="submit"
                       disabled={sidebarSubmitting || otpLoading}
-                      className="w-full py-3.5 px-4 rounded-2xl bg-[#021265] hover:bg-[#000833] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#021265]/20 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                      className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-gradient-to-r from-[#071A38] via-[#0B2452] to-[#16418C] hover:opacity-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-[#0B2452]/20 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                     >
                       {otpLoading ? (
                         <>
@@ -1073,7 +1082,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
       {/* Related Full Articles Section */}
       {relatedPosts && relatedPosts.length > 0 && (
         <section className="bg-white border-t border-[#E2E8F0] py-14 sm:py-16 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[1100px] mx-auto">
+          <div className="max-w-[1240px] mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
               <div>
                 <span className="font-mono-plex text-xs uppercase tracking-widest text-[#16418C] font-semibold">
@@ -1137,7 +1146,7 @@ export default function EachBlogClient({ post, relatedPosts }) {
       {/* Guide Chapters & Deep Dives Bottom Grid */}
       {blogTopics && blogTopics.length > 0 && (
         <section className="bg-[#F8FAFC] border-t border-[#E2E8F0] py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[1100px] mx-auto">
+          <div className="max-w-[1240px] mx-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
               <div>
                 <span className="font-mono-plex text-xs uppercase tracking-widest text-[#16418C] font-semibold">
