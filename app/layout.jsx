@@ -16,25 +16,29 @@ export const metadata = {
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta"
+  variable: "--font-jakarta",
+  display: "swap"
 });
 
 const dmsans = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-dm"
+  variable: "--font-dm",
+  display: "swap"
 });
 
 const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-manrope"
+  variable: "--font-manrope",
+  display: "swap"
 });
 
 const monoPlex = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-mono"
+  variable: "--font-mono",
+  display: "swap"
 });
 
 export default function RootLayout({ children }) {
