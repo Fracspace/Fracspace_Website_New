@@ -11,10 +11,10 @@ function HomeBlogSection() {
 
   // Key topic highlights for direct jumping
   const highlightTopics = [
-    blogTopics.find((t) => t.id === "under10-comparison-table") || blogTopics[0],
-    blogTopics.find((t) => t.id === "vs-detailed-table") || blogTopics[5],
-    blogTopics.find((t) => t.id === "under10-reits-way") || blogTopics[1],
-    blogTopics.find((t) => t.id === "vs-alleppey-resort") || blogTopics[7]
+    blogTopics.find((t) => t.id === "vacation-co-own-vs-alone") || blogTopics[0],
+    blogTopics.find((t) => t.id === "passive-comparison-table") || blogTopics[6],
+    blogTopics.find((t) => t.id === "vacation-how-co-ownership-works") || blogTopics[1],
+    blogTopics.find((t) => t.id === "under10-comparison-table") || blogTopics[12]
   ].filter(Boolean);
 
   if (!blogs || blogs.length === 0) return null;
