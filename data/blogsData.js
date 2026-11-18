@@ -11,7 +11,7 @@ import under10LakhHeroImg from "../assets/blogs/real-estate-investment-under-10-
 import passiveIncomeHeroImg from "../assets/blogs/passive-income-from-property-hero.webp";
 import passiveIncomeReitsImg from "../assets/blogs/passive-income-reits-commercial.webp";
 import passiveIncomeFractionalImg from "../assets/blogs/passive-income-fractional-villa.webp";
-import vacationHomeHeroImg from "../assets/blogs/vacation-home-co-ownership-hero.webp";
+import vacationHomeHeroImg from "../assets/blogs/vacation-home-co-ownership-hero.jpg";
 import vacationHomeManagementImg from "../assets/blogs/vacation-home-professional-management.webp";
 import vacationHomeFamilyImg from "../assets/blogs/vacation-home-family-memories.webp";
 import vacationHomeLuxuryVillaImg from "../assets/blogs/vacation-home-luxury-villa.webp";
@@ -42,7 +42,7 @@ export const blogsData = [
       "Alleppey Backwater Cottages",
       "Fracspace"
     ],
-    ogImage: "https://fracspace.com/blogs/vacation-home-co-ownership-hero.webp",
+    ogImage: "https://fracspace.com/blogs/vacation-home-co-ownership-hero.jpg",
     tag: "Co-Ownership",
     category: "Benefits",
     date: "November 18, 2026",

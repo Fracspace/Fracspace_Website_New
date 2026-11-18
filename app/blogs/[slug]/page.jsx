@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
   const canonicalUrl = `${siteUrl}/blogs/${post.slug}`;
   const ogImageFilename =
     post.slug === "vacation-home-co-ownership-benefits-in-india"
-      ? "vacation-home-co-ownership-hero.webp"
+      ? "vacation-home-co-ownership-hero.jpg"
       : post.slug === "passive-income-from-property-fractional-vs-reits-vs-rent"
       ? "passive-income-from-property-hero.webp"
       : post.slug === "real-estate-investment-under-10-lakh-smart-ways-to-invest-in-india"
@@ -138,7 +138,7 @@ export default async function BlogDetailPage({ params }) {
       post.ogImage ||
       `${siteUrl}/blogs/${
         post.slug === "vacation-home-co-ownership-benefits-in-india"
-          ? "vacation-home-co-ownership-hero.webp"
+          ? "vacation-home-co-ownership-hero.jpg"
           : post.slug === "passive-income-from-property-fractional-vs-reits-vs-rent"
           ? "passive-income-from-property-hero.webp"
           : post.slug === "real-estate-investment-under-10-lakh-smart-ways-to-invest-in-india"
