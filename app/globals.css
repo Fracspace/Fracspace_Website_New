@@ -125,20 +125,20 @@
 }
 
 .animate-floating-form {
-  animation: formPulseBounce 3s ease-in-out infinite;
+  animation: formPulseBounce 2.5s ease-in-out 2;
 }
 
 .animate-floating-form:hover {
-  animation-play-state: paused;
+  animation: none;
 }
 
 .animate-floating-whatsapp {
-  animation: whatsappPulseBounce 2.5s ease-in-out infinite;
+  animation: whatsappPulseBounce 2.5s ease-in-out 2;
   animation-delay: 0.35s;
 }
 
 .animate-floating-whatsapp:hover {
-  animation-play-state: paused;
+  animation: none;
 }
 
 /* Shimmer & Glow Highlight Animations */

@@ -4,11 +4,9 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import heroImg from "../../../assets/herobg.webp";
-import { useDownloadApp } from "@/context/DownloadAppContext";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 
 function HeroSection() {
-  const { openDownloadModal } = useDownloadApp();
 
   return (
     <section
@@ -91,10 +89,18 @@ function HeroSection() {
               alt="Fracspace Luxury Co-ownership Villa"
               fill
               priority
+              fetchPriority="high"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 480px"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#071A38]/70 via-transparent to-transparent"></div>
-            <div className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-xs text-white flex items-center justify-between">
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-[#071A38]/70 via-transparent to-transparent pointer-events-none"
+              aria-hidden="true"
+            ></div>
+            <div
+              className="absolute bottom-4 left-4 right-4 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-xs text-white flex items-center justify-between pointer-events-none"
+              aria-hidden="true"
+            >
               <span className="font-jakarta font-semibold">Premium Holiday Homes</span>
               <span className="font-mono-plex text-[#8FB4FF]">From ₹10L</span>
             </div>
