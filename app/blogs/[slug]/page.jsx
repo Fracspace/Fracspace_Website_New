@@ -28,12 +28,17 @@ export async function generateMetadata({ params }) {
   const siteUrl = "https://fracspace.com";
   const canonicalUrl = `${siteUrl}/blogs/${post.slug}`;
   const ogImageFilename =
-    post.slug === "real-estate-investment-under-10-lakh-smart-ways-to-invest-in-india"
+    post.slug === "vacation-home-co-ownership-benefits-in-india"
+      ? "vacation-home-co-ownership-hero.webp"
+      : post.slug === "passive-income-from-property-fractional-vs-reits-vs-rent"
+      ? "passive-income-from-property-hero.webp"
+      : post.slug === "real-estate-investment-under-10-lakh-smart-ways-to-invest-in-india"
       ? "real-estate-investment-under-10-lakh.webp"
       : post.slug === "fractional-ownership-vs-buying-a-property"
       ? "fractional-ownership-vs-buying.webp"
       : "fractional-ownership-guide.jpg";
   const ogImageUrl = post.ogImage || `${siteUrl}/blogs/${ogImageFilename}`;
+  const isoDate = post.date ? new Date(post.date).toISOString() : undefined;
   const titleText = post.metaTitle || `${post.title} | Fracspace`;
   const descriptionText = post.metaDescription || post.excerpt;
 
@@ -59,7 +64,7 @@ export async function generateMetadata({ params }) {
       url: canonicalUrl,
       siteName: "Fracspace",
       type: "article",
-      publishedTime: post.date,
+      publishedTime: isoDate || post.date,
       authors: ["Fracspace"],
       images: [
         {
@@ -102,14 +107,16 @@ export default async function BlogDetailPage({ params }) {
     ...(post.secondaryKeywords || [])
   ].filter(Boolean);
 
+  const isoDate = post.date ? new Date(post.date).toISOString() : undefined;
+
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.metaDescription || post.excerpt,
     keywords: allKeywords.join(", "),
-    datePublished: post.date,
-    dateModified: post.date,
+    datePublished: isoDate || post.date,
+    dateModified: isoDate || post.date,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${siteUrl}/blogs/${post.slug}`
@@ -130,7 +137,11 @@ export default async function BlogDetailPage({ params }) {
     image:
       post.ogImage ||
       `${siteUrl}/blogs/${
-        post.slug === "real-estate-investment-under-10-lakh-smart-ways-to-invest-in-india"
+        post.slug === "vacation-home-co-ownership-benefits-in-india"
+          ? "vacation-home-co-ownership-hero.webp"
+          : post.slug === "passive-income-from-property-fractional-vs-reits-vs-rent"
+          ? "passive-income-from-property-hero.webp"
+          : post.slug === "real-estate-investment-under-10-lakh-smart-ways-to-invest-in-india"
           ? "real-estate-investment-under-10-lakh.webp"
           : post.slug === "fractional-ownership-vs-buying-a-property"
           ? "fractional-ownership-vs-buying.webp"
