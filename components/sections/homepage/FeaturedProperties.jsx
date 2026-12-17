@@ -153,6 +153,7 @@ function FeaturedProperties() {
     axios
       .get(PROPERTIES_API, { headers: { "x-api-key": "Fracspace@2024" } })
       .then((res) => {
+        console.log("API Properties response:", res?.data?.properties);
         const raw = (res?.data?.properties || []).filter(
           (p) =>
             p?._id !== "65ba3687d41d5864da96629f" &&
@@ -210,6 +211,9 @@ function FeaturedProperties() {
           const available = combined
             .filter((p) => isPropertyAvailable(p))
             .sort((a, b) => (a.num || 0) - (b.num || 0));
+
+          console.log("Filtered Properties (combined):", combined);
+          console.log("Fast Selling Properties (available):", available);
 
           setGoaProperties(goa);
           setHyderabadProperties(hyd);

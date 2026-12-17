@@ -28,7 +28,19 @@ export async function generateMetadata({ params }) {
   const siteUrl = "https://fracspace.com";
   const canonicalUrl = `${siteUrl}/blogs/${post.slug}`;
   const ogImageFilename =
-    post.slug === "vacation-home-co-ownership-benefits-in-india"
+    post.slug === "fractional-ownership-vs-reits-which-is-better"
+      ? "fractional-ownership-vs-reits.webp"
+      : post.slug === "can-vacation-homes-generate-rental-income-in-india"
+      ? "can-vacation-homes-generate-rental-income.webp"
+      : post.slug === "benefits-of-fractional-holiday-home-ownership-in-india"
+      ? "benefits-of-fractional-holiday-home-ownership.webp"
+      : post.slug === "is-fractional-ownership-in-real-estate-safe-in-india"
+      ? "vacation-home-co-ownership-hero.jpg"
+      : post.slug === "real-estate-investment-under-20-lakh-in-india"
+      ? "real-estate-investment-under-20-lakh.webp"
+      : post.slug === "best-real-estate-investment-under-15-lakh-in-india"
+      ? "best-real-estate-investment-under-15-lakh.webp"
+      : post.slug === "vacation-home-co-ownership-benefits-in-india"
       ? "vacation-home-co-ownership-hero.jpg"
       : post.slug === "passive-income-from-property-fractional-vs-reits-vs-rent"
       ? "passive-income-from-property-hero.webp"
@@ -137,7 +149,19 @@ export default async function BlogDetailPage({ params }) {
     image:
       post.ogImage ||
       `${siteUrl}/blogs/${
-        post.slug === "vacation-home-co-ownership-benefits-in-india"
+        post.slug === "fractional-ownership-vs-reits-which-is-better"
+          ? "fractional-ownership-vs-reits.webp"
+          : post.slug === "can-vacation-homes-generate-rental-income-in-india"
+          ? "can-vacation-homes-generate-rental-income.webp"
+          : post.slug === "benefits-of-fractional-holiday-home-ownership-in-india"
+          ? "benefits-of-fractional-holiday-home-ownership.webp"
+          : post.slug === "is-fractional-ownership-in-real-estate-safe-in-india"
+          ? "vacation-home-co-ownership-hero.jpg"
+          : post.slug === "real-estate-investment-under-20-lakh-in-india"
+          ? "real-estate-investment-under-20-lakh.webp"
+          : post.slug === "best-real-estate-investment-under-15-lakh-in-india"
+          ? "best-real-estate-investment-under-15-lakh.webp"
+          : post.slug === "vacation-home-co-ownership-benefits-in-india"
           ? "vacation-home-co-ownership-hero.jpg"
           : post.slug === "passive-income-from-property-fractional-vs-reits-vs-rent"
           ? "passive-income-from-property-hero.webp"

@@ -153,7 +153,7 @@ export default function TermsOfUse() {
               10. Lock-in Period, Transfers and Exit
             </h2>
             <p>
-              Where a property or investment opportunity is subject to a lock-in period, the applicable duration and conditions shall be specified in the relevant transaction documents. In the event of any name transfer or gift, it may take up to 7 working days for the transfer to be reflected. The users may choose to exit the relevant agreement at any time, subject to a notice period of 90 business days. Upon receipt of a formal exit request, the calculation and accrual of any further returns on the investment shall cease from the date of receipt of such request. Any deductions, cancellation charges or exit fees shall be determined in accordance with the applicable commercial terms communicated to the user.
+              Where a property or investment opportunity is subject to a lock-in period, the applicable duration and conditions shall be specified in the relevant transaction documents. Investors may initiate an exit request after completion of the applicable lock-in period, subject to a notice period of 90 business days. Upon submission of a formal exit request, the calculation and accrual of any further returns, payouts or rental income attributable to the investment shall cease from the date of receipt of the exit request. No further returns or payouts shall be calculated or accrued beyond this date. The exit settlement shall be completed within the stipulated 90-business-day timeline.
             </p>
           </div>
 
